@@ -29,3 +29,12 @@ transfers are not enabled.
 
 ## v2 design (2026-12-29)
 inDrive-style flat redesign: near-black surfaces, lime CTAs, indigo selected states, side-menu drawer, bottom-sheet hero, category tiles, cartoon SVG savings illustrations (static/img/). Logic and Paystack sandbox unchanged.
+
+## v3 role fix (2026-12-29)
+Fixes live 500 `core.views has no attribute select_role_view` (old core/urls.py
+mixed with new views). Added select_role_view + role/ route (name select_role)
++ templates/select_role.html. Signup role choice (organizer/contributor),
+role change page, and join-by-invite-code are test-covered (13/13).
+Phone overwrite (exact): core/views.py, core/urls.py, templates/select_role.html
+(new file), core/tests.py (optional). Both views.py AND urls.py must be the v3
+versions together — do not mix old/new.
