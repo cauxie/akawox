@@ -62,6 +62,22 @@ def login_view(request):
         messages.error(request,"Invalid username/email or password.")
     return render(request,"login.html",{"next":request.GET.get("next","")})
 
+@login_required
+def select_role_view(request):
+    """Choose organizer/contributor. Route name/path kept compatible with the
+    original repo (role/ -> select_role) so a mixed old-urls/new-views upload
+    no longer crashes with AttributeError."""
+    p=profile(request.user)
+    if request.method=="POST":
+        role=request.POST.get("role","").strip().lower()
+        if role not in ("organizer","contributor"):
+            messages.error(request,"Choose Organizer or Contributor.")
+        else:
+            p.role=role; p.save(update_fields=["role"])
+            messages.success(request,f"You are set as {role}.")
+            return redirect("create_group" if role=="organizer" else "join_group")
+    return render(request,"select_role.html",{"profile":p})
+
 @require_POST
 def logout_view(request):
     logout(request); messages.success(request,"You have been logged out."); return redirect("index")
