@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Create group{% endblock %}{% block content %}
+<div class="card auth stagger" style="max-width:560px"><h1 class="page-title" style="margin-top:0">Create a group</h1>
+<p class="muted">Set the rules once. Members join with your invite code.</p>
+<form method="post">{% csrf_token %}
+<div class="field"><label>Group name</label><input name="name" required placeholder="e.g. Market Women Akawo"></div>
+<div class="field"><label>Description</label><textarea name="description" rows="3" placeholder="What is this group saving for?"></textarea></div>
+<div class="field"><label>Contribution amount (₦)</label><input name="contribution_amount" type="number" min="1" step="0.01" required placeholder="5000"></div>
+<div class="field"><label>Cycle</label><select name="contribution_cycle"><option value="monthly">Monthly</option><option value="weekly">Weekly</option></select></div>
+<div class="field"><label>Payout schedule</label><input name="withdrawal_schedule" placeholder="e.g. Payout every last Friday"></div>
+<button class="btn lime" style="width:100%" type="submit">Create group →</button></form></div>{% endblock %}

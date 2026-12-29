@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load static %}{% block title %}My groups{% endblock %}{% block content %}
+<h1 class="page-title">My groups</h1><p class="muted">Every akawo group you organize or contribute to.</p>
+<div class="row" style="margin:18px 0"><a class="btn lime" href="{% url 'create_group' %}">＋ Create group</a><a class="btn ghost" href="{% url 'join_group' %}">Join with code</a></div>
+{% if memberships %}<div class="grid stagger">{% for m in memberships %}
+<a class="card" href="{% url 'group_detail' m.group.id %}"><div class="row spread"><span class="badge">{% if m.group.organizer == user %}Organizer{% else %}Contributor{% endif %}</span><span class="muted small">{{ m.group.contribution_cycle|title }}</span></div>
+<h3 style="margin-top:14px">{{ m.group.group_name }}</h3><p class="muted small">{{ m.group.description|default:"Group savings, recorded openly."|truncatewords:14 }}</p>
+<div class="stat">₦{{ m.group.wallet_balance|floatformat:0 }}</div><div class="muted small">wallet · {{ m.group.member_count }} members · ₦{{ m.group.contribution_amount|floatformat:0 }} each</div></a>
+{% endfor %}</div>{% else %}<div class="card empty"><img src="{% static 'img/group.svg' %}" alt="">No groups yet.</div>{% endif %}{% endblock %}

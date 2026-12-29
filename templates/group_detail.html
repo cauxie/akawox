@@ -1,134 +1,66 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Group Overview</title>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Material Icons -->
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            dark: "#0f0f0f",
-            surface: "#1c1c1c",
-            card: "#2a2a2a",
-            textLight: "#e5e5e5",
-            accent: "#a855f7"
-          }
-        }
-      }
-    };
-  </script>
-</head>
-<body class="bg-dark text-white min-h-screen p-4">
-
-  <!-- Topbar -->
-  <div class="mb-6">
-    <h1 class="text-2xl font-bold flex items-center gap-2">
-      <a href="{% url 'organizer_dashboard' %}" class="text-accent hover:underline">
-        <span class="material-symbols-outlined">arrow_back</span>
-      </a>
-      {{ group.group_name }}
-    </h1>
-    <p class="text-sm text-gray-400 mt-1">{% now "l, j F Y" %}</p>
-  </div>
-
-  <!-- Group Financial Info -->
-  <div class="bg-card p-4 rounded-xl mb-6 space-y-2 shadow">
-    {% for group in groups %}
-      <h3 class="text-sm text-textLight font-semibold">₦{{ group.contribution_amount }} per {{ group.contribution_cycle }}</h3>
-      <h3 class="text-sm text-textLight font-semibold">Withdrawals: {{ group.withdrawal_schedule }}</h3>
-    {% endfor %}
-  </div>
-
-  <!-- Stats -->
-  <div class="grid grid-cols-2 gap-4 mb-8">
-    <div class="bg-yellow-500 text-white p-4 rounded-xl text-center">
-      <h3 class="text-lg font-bold">{{ group.members.count }}</h3>
-      <p class="text-sm">Total Members</p>
-    </div>
-    <div class="bg-purple-600 text-white p-4 rounded-xl text-center">
-      <h3 class="text-lg font-bold">₦{{ group.total_contributions }}</h3>
-      <p class="text-sm">Total Contributions</p>
-    </div>
-    <div class="bg-pink-500 text-white p-4 rounded-xl text-center">
-      <h3 class="text-lg font-bold">₦{{ group.total_custom_payouts }}</h3>
-      <p class="text-sm">Custom Payments</p>
-    </div>
-    <div class="bg-surface text-white p-4 rounded-xl text-center">
-      <div class="flex items-center justify-center space-x-2">
-        <h3 id="referral-code" class="text-lg font-bold">{{ group.referral_code }}</h3>
-        <button onclick="copyReferralCode()" class="hover:text-yellow-400" title="Copy Code">
-          <span class="material-symbols-outlined">content_copy</span>
-        </button>
-      </div>
-      <p class="text-sm">Referral Code</p>
-    </div>
-  </div>
-
- <!-- Members Section -->
-<div class="bg-surface p-4 rounded-xl shadow max-h-[500px] overflow-y-auto">
-  <h2 class="text-xl font-bold mb-4">Group Members</h2>
-
-  {% if group.members.exists %}
-    <div class="space-y-4">
-      {% for member in group.members.all %}
-        <div class="bg-card rounded-lg p-4 shadow hover:bg-zinc-800 transition space-y-3">
-
-          <!-- Profile Image -->
-          <div class="flex justify-center">
-            {% if member.profile.image %}
-              <img src="{{ member.profile.image.url }}" alt="Profile" class="w-16 h-16 rounded-full object-cover"/>
-            {% else %}
-              <div class="w-16 h-16 rounded-full bg-purple-600 flex items-center justify-center text-white font-bold text-xl">
-                {{ member.username|slice:"0:1" }}
-              </div>
-            {% endif %}
-          </div>
-
-          <!-- Member Info -->
-          <div class="text-center space-y-1">
-            <p class="font-semibold text-lg">{{ member.username }}</p>
-            <p class="text-sm text-gray-400">{{ member.get_full_name }}</p>
-            <p class="text-sm text-gray-500">{{ member.phone }}</p>
-            <p class="text-sm text-gray-500">{{ member.email }}</p>
-          </div>
-
-          <!-- Remove Button -->
-          <form method="post" action="{% url 'remove_member' group.id member.id %}" class="text-center pt-2">
-            {% csrf_token %}
-            <button class="text-red-400 hover:text-red-600 text-sm font-medium">Remove</button>
-          </form>
-
-        </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    <p class="text-center text-gray-400 italic">No contributor has joined the group yet.</p>
-  {% endif %}
+{% extends "base.html" %}{% block title %}{{ group.group_name }}{% endblock %}{% block content %}
+<p style="margin-top:26px"><a class="muted" href="{% url 'my_groups' %}">← My groups</a></p>
+<div class="row spread"><div><h1 class="page-title" style="margin-top:4px">{{ group.group_name }}</h1>
+<p class="muted">{{ group.description|default:"Group savings, recorded openly." }}</p></div>
+<span class="badge">{% if is_organizer %}You organize this group{% else %}Contributor{% endif %}</span></div>
+<div class="grid stagger" style="margin-top:18px">
+<div class="card"><div class="label">Group wallet</div><div class="stat" data-count="{{ group.wallet_balance }}">₦{{ group.wallet_balance|floatformat:0 }}</div><span class="badge green">Collected − withdrawn</span></div>
+<div class="card"><div class="label">Contribution</div><div class="stat">₦{{ group.contribution_amount|floatformat:0 }}</div><span class="badge">{{ group.contribution_cycle|title }}</span></div>
+<div class="card"><div class="label">Members</div><div class="stat">{{ group.member_count }}</div><span class="muted small">{{ group.withdrawal_schedule|default:"Payout schedule set by organizer" }}</span></div>
 </div>
-
-<script>
-  function copyReferralCode() {
-    const codeElement = document.getElementById('referral-code');
-    const codeText = codeElement.innerText;
-
-    navigator.clipboard.writeText(codeText).then(() => {
-      alert("Referral code copied!");
-    }).catch(err => {
-      console.error("Copy failed:", err);
-      alert("Failed to copy code.");
-    });
-  }
-</script>
-
-
-</body>
-</html>
+<section class="section"><div class="card"><div class="label">Invite code — share with members</div>
+<div class="code" style="margin:12px 0">{{ group.referral_code }}</div>
+<button class="btn ghost small" data-copy="{{ group.referral_code }}">Copy code</button>
+{% if is_organizer %}<form method="post" action="{% url 'send_reminder' group.id %}" style="display:inline">{% csrf_token %}<button class="btn small" type="submit">🔔 Remind members</button></form>{% endif %}
+</div></section>
+<div class="grid" style="margin-top:16px">
+<div class="card"><h3>💳 Contribute</h3>
+<form method="post" action="{% url 'contribute' group.id %}">{% csrf_token %}
+<div class="field"><label>Amount (₦)</label><input name="amount" type="number" min="1" step="0.01" value="{{ group.contribution_amount }}"></div>
+{% if is_organizer %}<div class="field"><label>Paying for</label><select name="member_id">{% for m in members %}<option value="{{ m.id }}">{{ m.user.username }}{% if m.user == user %} (me){% endif %}</option>{% endfor %}</select></div>{% endif %}
+<div class="field"><label>Method</label><select name="method">
+{% if paystack_ready %}<option value="paystack">Pay online (Paystack{% if paystack_mode == 'test' %} sandbox{% endif %})</option>{% endif %}
+<option value="manual">Cash / bank transfer{% if not is_organizer %} — organizer confirms{% endif %}</option></select></div>
+<div class="field"><label>Note (optional)</label><input name="note" placeholder="e.g. March contribution"></div>
+<button class="btn lime" style="width:100%" type="submit">Contribute →</button></form>
+{% if not paystack_ready %}<p class="muted small">Online payment is off until Paystack keys are added in Render env. Cash/transfer works now.</p>{% endif %}</div>
+<div class="card"><h3>🏦 Request withdrawal</h3>
+<form method="post" action="{% url 'request_withdrawal' group.id %}">{% csrf_token %}
+<div class="field"><label>Amount (₦)</label><input name="amount" type="number" min="1" step="0.01" required placeholder="0"></div>
+<div class="field"><label>Reason</label><input name="note" placeholder="e.g. My payout turn"></div>
+<button class="btn" style="width:100%" type="submit">Request withdrawal</button></form>
+<p class="muted small">Approved payouts are sent to the bank details in your Settings. Add them first.</p></div>
+</div>
+<section class="section"><h2>Members</h2><div class="list stagger">{% for m in members %}
+<div class="item"><div class="row"><div class="avatar">{{ m.user.username|first|upper }}</div>
+<div><strong>{{ m.user.username }}</strong>{% if m.user == group.organizer %} <span class="badge">Organizer</span>{% endif %}
+<div class="muted small">Contributed ₦{{ m.total_contributed|floatformat:0 }} · Withdrawn ₦{{ m.total_withdrawn|floatformat:0 }}</div></div></div>
+{% if is_organizer and m.user != user %}<form method="post" action="{% url 'remove_member' group.id m.id %}">{% csrf_token %}<button class="btn danger small" type="submit">Remove</button></form>{% endif %}
+</div>{% endfor %}</div></section>
+<section class="section"><h2>Contributions</h2>
+{% if contribs %}<div class="list">{% for c in contribs %}<div class="item">
+<div><strong>₦{{ c.amount|floatformat:0 }}</strong> · {{ c.member.user.username }}
+<div class="muted small">{{ c.get_method_display }} · {{ c.created_at|date:"d M Y, H:i" }}{% if c.note %} · {{ c.note }}{% endif %}</div></div>
+<div class="row"><span class="badge {% if c.status == 'completed' %}green{% elif c.status == 'pending' %}amber{% else %}red{% endif %}">{{ c.get_status_display }}</span>
+{% if is_organizer and c.status == 'pending' %}<form method="post" action="{% url 'decide_contribution' c.id %}">{% csrf_token %}
+<button class="btn lime small" name="decision" value="approve" type="submit">Confirm</button>
+<button class="btn danger small" name="decision" value="reject" type="submit">Reject</button></form>{% endif %}</div>
+</div>{% endfor %}</div>{% else %}<div class="card empty">No contributions yet.</div>{% endif %}</section>
+<section class="section"><h2>Withdrawals</h2>
+{% if withdrawals %}<div class="list">{% for w in withdrawals %}<div class="item">
+<div><strong>₦{{ w.amount|floatformat:0 }}</strong> · {{ w.member.user.username }}
+<div class="muted small">{{ w.created_at|date:"d M Y, H:i" }}{% if w.note %} · {{ w.note }}{% endif %}</div></div>
+<div class="row"><span class="badge {% if w.status == 'approved' %}green{% elif w.status == 'pending' %}amber{% else %}red{% endif %}">{{ w.get_status_display }}</span>
+{% if is_organizer and w.status == 'pending' %}<form method="post" action="{% url 'decide_withdrawal' w.id %}">{% csrf_token %}
+<button class="btn lime small" name="decision" value="approve" type="submit">Approve</button>
+<button class="btn danger small" name="decision" value="reject" type="submit">Reject</button></form>{% endif %}</div>
+</div>{% endfor %}</div>{% else %}<div class="card empty">No withdrawal requests yet.</div>{% endif %}</section>
+{% if is_organizer and reports %}<section class="section"><h2>Reports</h2><div class="list">{% for r in reports %}
+<div class="item"><div><strong>{{ r.contributor.username }}</strong><div class="muted small">{{ r.message }}</div></div>
+{% if not r.is_resolved %}<form method="post" action="{% url 'resolve_report' r.id %}">{% csrf_token %}<button class="btn ghost small" type="submit">Resolve</button></form>{% else %}<span class="badge green">Resolved</span>{% endif %}
+</div>{% endfor %}</div></section>{% endif %}
+<section class="section"><div class="card"><h3>⚠️ Report a problem</h3>
+<form method="post" action="{% url 'report_group' group.id %}">{% csrf_token %}
+<div class="field"><textarea name="message" rows="3" required placeholder="Tell us what happened. Reports are recorded."></textarea></div>
+<button class="btn ghost" type="submit">Send report</button></form></div></section>
+{% endblock %}

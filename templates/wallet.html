@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Wallet{% endblock %}{% block content %}
+<h1 class="page-title">Wallet</h1><p class="muted">Your money across every group, in the open.</p>
+<div class="grid stagger" style="margin-top:18px">
+<div class="card"><div class="label">Contributed</div><div class="stat" data-count="{{ contributed }}">₦{{ contributed|floatformat:0 }}</div></div>
+<div class="card"><div class="label">Withdrawn</div><div class="stat" data-count="{{ withdrawn }}">₦{{ withdrawn|floatformat:0 }}</div></div>
+</div>
+<section class="section"><h2>Group wallets</h2><div class="list stagger">{% for m in memberships %}
+<a class="item" href="{% url 'group_detail' m.group.id %}"><div><strong>{{ m.group.group_name }}</strong>
+<div class="muted small">You contributed ₦{{ m.total_contributed|floatformat:0 }}</div></div>
+<strong>₦{{ m.group.wallet_balance|floatformat:0 }}</strong></a>{% empty %}<div class="card empty">No groups yet.</div>{% endfor %}</div></section>
+<section class="section"><h2>My withdrawals</h2><div class="list">{% for w in withdrawals %}
+<div class="item"><div><strong>₦{{ w.amount|floatformat:0 }}</strong><div class="muted small">{{ w.group.group_name }} · {{ w.created_at|date:"d M Y" }}</div></div>
+<span class="badge {% if w.status == 'approved' %}green{% elif w.status == 'pending' %}amber{% else %}red{% endif %}">{{ w.get_status_display }}</span></div>
+{% empty %}<div class="card empty">No withdrawals yet.</div>{% endfor %}</div></section>{% endblock %}

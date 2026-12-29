@@ -1,0 +1,58 @@
+{% load static %}<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}AkawoX{% endblock %} · AkawoX</title>
+<meta name="description" content="AkawoX — secure digital ajo group savings. Organizers can't run with your money.">
+<meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261229v2"></head><body>
+<div id="progress"></div>
+<div id="splash"><img src="{% static 'img/piggy.svg' %}" alt="" width="96" height="96" style="border-radius:24px"><div class="splash-logo">Akawo<span>X</span></div><div class="splash-ring"></div><div class="splash-bar"><i></i></div></div>
+<header class="topbar"><div class="topbar-in">
+<button class="burger" id="burger" aria-label="Open menu">☰</button>
+<a class="logo" href="{% url 'index' %}">Akawo<span>X</span></a>
+{% if user.is_authenticated %}
+<nav class="nav">
+<a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Home</a>
+<a href="{% url 'my_groups' %}">Groups</a><a href="{% url 'wallet' %}">Wallet</a>
+<a href="{% url 'transactions' %}">History</a><a href="{% url 'notifications' %}">Alerts</a>
+<a href="{% url 'settings' %}">Settings</a></nav>
+<div class="avatar">{{ user.username|first|upper }}</div>
+{% else %}
+<nav class="nav"><a href="{% url 'login' %}">Log in</a><a href="{% url 'signup' %}">Sign up</a></nav>
+{% endif %}
+</div></header>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+{% if user.is_authenticated %}
+<div class="drawer-head"><div class="avatar">{{ user.username|first|upper }}</div>
+<div><strong>{{ user.username }}</strong><div class="stars">★★★★★ <span>5.00</span></div></div><span style="margin-left:auto;color:#888">›</span></div>
+<a class="ditem {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><span class="di">⌂</span>Home</a>
+<a class="ditem" href="{% url 'my_groups' %}"><span class="di">◎</span>My groups</a>
+<a class="ditem" href="{% url 'wallet' %}"><span class="di">▣</span>Wallet</a>
+<a class="ditem" href="{% url 'transactions' %}"><span class="di">↺</span>History</a>
+<a class="ditem" href="{% url 'notifications' %}"><span class="di">♪</span>Notifications</a>
+<a class="ditem" href="{% url 'settings' %}"><span class="di">⚙</span>Settings</a>
+<a class="ditem" href="{% url 'support' %}"><span class="di">?</span>Support</a>
+<div class="dfoot"><a class="btn lime" style="width:100%" href="{% url 'create_group' %}">＋ Create group</a></div>
+{% else %}
+<div class="drawer-head"><img src="{% static 'img/piggy.svg' %}" alt="" width="56" height="56" style="border-radius:16px">
+<div><strong>AkawoX</strong><div class="muted small">Secure group savings</div></div></div>
+<a class="ditem active" href="{% url 'index' %}"><span class="di">⌂</span>Home</a>
+<a class="ditem" href="{% url 'login' %}"><span class="di">→</span>Log in</a>
+<a class="ditem" href="{% url 'support' %}"><span class="di">?</span>Support</a>
+<div class="dfoot"><a class="btn lime" style="width:100%" href="{% url 'signup' %}">Create free account</a></div>
+{% endif %}
+<div class="social"><span>f</span><span>◎</span><span>𝕏</span></div>
+</aside>
+<main class="wrap"><div class="page">
+{% for m in messages %}<div class="toast {{ m.tags }}">{{ m }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</div></main>
+{% if user.is_authenticated %}
+<nav class="bottomnav">
+<a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><span class="bi">⌂</span>Home</a>
+<a href="{% url 'my_groups' %}"><span class="bi">◎</span>Groups</a>
+<a href="{% url 'create_group' %}"><span class="bi">＋</span>Create</a>
+<a href="{% url 'wallet' %}"><span class="bi">▣</span>Wallet</a>
+<a href="{% url 'notifications' %}"><span class="bi">♪</span>Alerts</a>
+</nav>{% endif %}
+<script src="{% static 'js/app.js' %}?v=20261229v2"></script></body></html>

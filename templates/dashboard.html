@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load static %}{% block title %}Dashboard{% endblock %}{% block content %}
+<h1 class="page-title">Hello, {{ user.username }}</h1>
+<p class="muted">{{ profile.get_role_display }} · {{ memberships|length }} group(s){% if unread %} · {{ unread }} unread alert(s){% endif %}</p>
+<div class="tiles stagger">
+<a class="tile selected" href="{% url 'my_groups' %}"><img src="{% static 'img/group.svg' %}" alt="">Groups</a>
+<a class="tile" href="{% url 'wallet' %}"><img src="{% static 'img/wallet.svg' %}" alt="">Wallet</a>
+<a class="tile" href="{% url 'create_group' %}"><img src="{% static 'img/piggy.svg' %}" alt="">Create</a>
+<a class="tile" href="{% url 'notifications' %}"><img src="{% static 'img/bell.svg' %}" alt="">Alerts</a>
+</div><div class="grid stagger">
+<div class="card"><div class="label">Total contributed</div><div class="stat" data-count="{{ contributed }}">₦{{ contributed|floatformat:0 }}</div><span class="badge green">Confirmed</span></div>
+<div class="card"><div class="label">Total withdrawn</div><div class="stat" data-count="{{ withdrawn }}">₦{{ withdrawn|floatformat:0 }}</div><span class="badge">Approved payouts</span></div>
+<div class="card"><div class="label">Pending actions</div><div class="stat">{{ pending_count }}</div><span class="badge amber">Needs attention</span></div>
+</div>
+<div class="row" style="margin-top:20px"><a class="btn lime" href="{% url 'create_group' %}">＋ Create group</a>
+<a class="btn ghost" href="{% url 'join_group' %}">Join with code</a></div>
+<section class="section"><h2>My groups</h2>
+{% if memberships %}<div class="list stagger">{% for m in memberships %}
+<a class="item" href="{% url 'group_detail' m.group.id %}"><div class="row"><div class="icon"><img src="{% static 'img/group.svg' %}" alt=""></div>
+<div><strong>{{ m.group.group_name }}</strong><div class="muted small">₦{{ m.group.contribution_amount|floatformat:0 }} {{ m.group.contribution_cycle }} · {{ m.group.member_count }} members</div></div></div>
+<div style="text-align:right"><strong>₦{{ m.group.wallet_balance|floatformat:0 }}</strong><div class="muted small">group wallet</div></div></a>
+{% endfor %}</div>{% else %}<div class="card empty"><img src="{% static 'img/piggy.svg' %}" alt="">No groups yet.<br>Create your first akawo group or join one with an invite code.</div>{% endif %}
+</section>
+<section class="section"><h2>Recent activity</h2>
+{% if recent %}<div class="list">{% for t in recent %}<div class="item"><div><strong>{{ t.get_transaction_type_display }}</strong>
+<div class="muted small">{{ t.group.group_name|default:"" }} · {{ t.created_at|date:"d M Y, H:i" }}</div></div>
+<strong>₦{{ t.amount|floatformat:0 }}</strong></div>{% endfor %}</div>
+{% else %}<div class="skeleton" style="height:64px"></div><p class="muted small">No transactions yet — your activity will appear here.</p>{% endif %}
+</section>{% endblock %}
