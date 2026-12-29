@@ -85,3 +85,42 @@ class PaystackSandboxTests(TestCase):
         self.assertEqual(Contribution.objects.filter(reference="SBX3").count(),1)
         r=self.client.post(reverse("paystack_webhook"),body,content_type="application/json",HTTP_X_PAYSTACK_SIGNATURE="bad")
         self.assertEqual(r.status_code,400)
+
+
+class RoleTests(TestCase):
+    def test_signup_organizer_role_saved(self):
+        r=self.client.post(reverse("signup"),{"username":"boss","email":"b@test.com","password1":"password123","password2":"password123","role":"organizer"})
+        self.assertEqual(r.status_code,302)
+        self.assertEqual(UserProfile.objects.get(user__username="boss").role,"organizer")
+    def test_signup_contributor_role_saved(self):
+        r=self.client.post(reverse("signup"),{"username":"saver","email":"s@test.com","password1":"password123","password2":"password123","role":"contributor"})
+        self.assertEqual(r.status_code,302)
+        self.assertEqual(UserProfile.objects.get(user__username="saver").role,"contributor")
+    def test_select_role_view_get_and_post(self):
+        u=User.objects.create_user("changer",email="c@test.com",password="password123")
+        UserProfile.objects.create(user=u,role="contributor")
+        self.client.force_login(u)
+        self.assertEqual(reverse("select_role"),"/role/")
+        self.assertEqual(self.client.get(reverse("select_role")).status_code,200)
+        r=self.client.post(reverse("select_role"),{"role":"organizer"})
+        self.assertRedirects(r,reverse("create_group"))
+        self.assertEqual(UserProfile.objects.get(user=u).role,"organizer")
+        r=self.client.post(reverse("select_role"),{"role":"contributor"})
+        self.assertRedirects(r,reverse("join_group"))
+        self.assertEqual(UserProfile.objects.get(user=u).role,"contributor")
+    def test_select_role_rejects_bad_role_and_requires_login(self):
+        self.assertEqual(self.client.get(reverse("select_role")).status_code,302)
+        u=User.objects.create_user("guard",email="g@test.com",password="password123")
+        UserProfile.objects.create(user=u,role="contributor")
+        self.client.force_login(u)
+        self.client.post(reverse("select_role"),{"role":"admin"})
+        self.assertEqual(UserProfile.objects.get(user=u).role,"contributor")
+    def test_contributor_joins_group_by_code(self):
+        org=User.objects.create_user("org2",email="o@test.com",password="password123")
+        UserProfile.objects.create(user=org,role="organizer")
+        g=AkawoGroup.objects.create(group_name="Join Test",organizer=org,contribution_amount=Decimal("2000"))
+        GroupMember.objects.create(user=org,group=g)
+        self.client.post(reverse("signup"),{"username":"joiner","email":"j@test.com","password1":"password123","password2":"password123","role":"contributor"})
+        r=self.client.post(reverse("join_group"),{"referral_code":g.referral_code.lower()})
+        self.assertRedirects(r,reverse("group_detail",args=[g.id]))
+        self.assertTrue(GroupMember.objects.filter(user__username="joiner",group=g).exists())
