@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load static %}{% block title %}Choose your role{% endblock %}{% block content %}
+<div class="card auth stagger"><img src="{% static 'img/group.svg' %}" alt="" width="84" height="84" style="border-radius:20px;margin-bottom:14px"><h1 class="page-title" style="margin-top:0">How will you use AkawoX?</h1>
+<p class="muted">You are currently a <strong>{{ profile.role }}</strong>. You can change this any time in Settings.</p>
+<form method="post">{% csrf_token %}
+<div class="field"><label>I am joining as</label><select name="role">
+<option value="contributor" {% if profile.role == "contributor" %}selected{% endif %}>Contributor — I save in groups</option>
+<option value="organizer" {% if profile.role == "organizer" %}selected{% endif %}>Organizer — I run groups</option>
+</select></div>
+<button class="btn lime" style="width:100%" type="submit">Save role →</button></form>
+<p class="muted small">Organizers create groups and share invite codes. Contributors join a group with an invite code.</p></div>{% endblock %}
